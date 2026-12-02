@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一夜狼人 線上桌</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a hushed village at midnight; game-master calm, a little ominous.
+   IDEA: a card table under the moon — every screen is the face-down card in front of you.
+   PICTURE: your own role card, large, with a carved glyph; the moon hangs over the lobby.
+   COLOUR and TYPE: deep indigo night in both themes, moonlight cream, blood-red for wolves; Noto Serif TC titles, Noto Sans TC body.
+   LAYOUT: one column, card first, actions under it; player chips wrap; stacks cleanly on a phone. */
+:root{color-scheme:dark;--bg:#10142a;--bg2:#1a2042;--bg3:#252c58;--ink:#eef0fa;--mute:#a7acd0;--moon:#f3e3b3;--wolf:#e0533d;--vil:#6fc2c9;--tan:#c99a5b;--line:#343c72}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 80% -10%,#2b3470 0,transparent 55%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.15;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,6vw,48px);color:var(--moon)}h2{font-size:24px}h3{font-size:18px}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,40px) max(4vw,16px) 64px}
+header.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:20px}
+header.top .brand{font-family:"Noto Serif TC",serif;font-weight:900;color:var(--moon);font-size:18px;letter-spacing:.05em}
+label.nm{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:14px}
+input,select{font:inherit;font-size:16px;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--moon);outline-offset:2px}
+button{font:inherit;font-weight:700;min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--bg3);color:var(--ink);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--moon)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.pri{background:var(--moon);color:#1a1a2e;border-color:var(--moon)}
+button.red{background:var(--wolf);border-color:var(--wolf);color:#fff}
+button.sel{background:var(--moon);color:#1a1a2e;border-color:var(--moon)}
+button.ghost{background:none}
+button.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:24px;align-items:center;margin-bottom:28px}
+.hero p{color:var(--mute);margin:0}
+.moon{width:170px;height:170px}
+.panel{background:color-mix(in srgb,var(--bg2) 88%,transparent);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mute{color:var(--mute)}.small{font-size:14px}
+.rooms{display:grid;gap:8px;margin-top:12px}
+.room{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:var(--bg3)}
+.code{font-family:"Noto Serif TC",serif;font-weight:900;letter-spacing:.15em;color:var(--moon);font-size:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--bg3);border:1px solid var(--line);font-size:15px}
+.chip.me{border-color:var(--moon)}.chip.done{border-color:var(--vil)}
+.chip .x{border:0;background:none;min-height:0;padding:0 2px;color:var(--mute);font-size:16px}
+.card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;padding:20px;border-radius:20px;background:linear-gradient(160deg,var(--bg3),var(--bg2));border:2px solid var(--c,var(--vil));box-shadow:0 18px 40px #0007}
+.glyph{width:92px;height:124px;border-radius:14px;display:grid;place-items:center;font-family:"Noto Serif TC",serif;font-weight:900;font-size:52px;color:var(--c,var(--vil));background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 30%,transparent),transparent 70%),#0c1022;border:1px solid color-mix(in srgb,var(--c) 60%,transparent)}
+.card .rn{font-family:"Noto Serif TC",serif;font-size:30px;font-weight:900;color:var(--c)}
+.card .tm{font-size:14px;color:var(--mute)}
+.wolf{--c:var(--wolf)}.village{--c:var(--vil)}.tanner{--c:var(--tan)}
+.roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.rc{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--bg3)}
+.rc .g{width:34px;height:34px;flex:none;border-radius:8px;display:grid;place-items:center;font-family:"Noto Serif TC",serif;font-weight:900;color:var(--c);background:#0c1022}
+.rc .n{flex:1}.rc .ct{font-weight:700;min-width:1.5em;text-align:center}
+.info{border-left:3px solid var(--moon);padding:8px 14px;margin:10px 0;background:#0c102255;border-radius:0 10px 10px 0}
+.timer{font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(40px,9vw,64px);color:var(--moon);line-height:1}
+.banner{font-family:"Noto Serif TC",serif;font-size:clamp(24px,5vw,34px);font-weight:900;color:var(--moon);margin:0 0 6px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:500}
+td.r{text-align:right}
+.dead{color:var(--wolf);font-weight:700}.win{color:var(--vil);font-weight:700}
+details summary{cursor:pointer;font-weight:700;min-height:32px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--wolf);color:#fff;padding:10px 16px;border-radius:12px;display:none;z-index:9}
+.hidden{display:none!important}
+.pulse{animation:p 2.4s ease-in-out infinite}@keyframes p{50%{opacity:.75}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+@media(max-width:600px){.hero{grid-template-columns:1fr}.moon{width:110px;height:110px;order:-1}.card{grid-template-columns:1fr;justify-items:start}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute)}}
+.off{opacity:.45}
+.invite{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.invite input{flex:1;min-width:200px}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="brand">一夜狼人 · 線上桌</span>
+    <label class="nm">暱稱 <input id="name" maxlength="12" placeholder="輸入你的名字" autocomplete="nickname"></label>
+  </header>
+
+  <section id="home">
+    <div class="hero">
+      <div>
+        <h1>今晚，誰是狼？</h1>
+        <p>3–10 人，一個晚上、一輪投票定勝負。一個人開房，把邀請連結傳給朋友，大家用自己的手機或電腦加入就能玩，不用聚在一起。</p>
+      </div>
+      <svg class="moon" viewBox="0 0 170 170" aria-hidden="true">
+        <defs><radialGradient id="mg" cx="40%" cy="38%"><stop offset="0" stop-color="#fff8dc"/><stop offset=".7" stop-color="#f3e3b3"/><stop offset="1" stop-color="#c9b47c"/></radialGradient>
+        <radialGradient id="gl"><stop offset=".5" stop-color="#f3e3b3" stop-opacity=".35"/><stop offset="1" stop-color="#f3e3b3" stop-opacity="0"/></radialGradient></defs>
+        <circle cx="85" cy="85" r="84" fill="url(#gl)"/>
+        <circle cx="85" cy="85" r="56" fill="url(#mg)"/>
+        <circle cx="66" cy="72" r="9" fill="#d8c48c" opacity=".7"/><circle cx="100" cy="100" r="13" fill="#d8c48c" opacity=".55"/><circle cx="98" cy="66" r="5" fill="#d8c48c" opacity=".6"/>
+        <path d="M0 170 L28 128 L40 140 L58 112 L78 150 L96 124 L118 152 L136 120 L170 170Z" fill="#0c1022"/>
+      </svg>
+    </div>
+    <div class="panel">
+      <h2>開一桌</h2>
+      <div class="row">
+        <button class="pri" id="create">建立新房間</button>
+        <span class="mute">或輸入房號</span>
+        <input id="joincode" maxlength="4" placeholder="ABCD" style="width:110px;text-transform:uppercase">
+        <button id="joinbtn">加入</button>
+      </div>
+      <div id="resume" class="row" style="margin-top:12px"></div>
+      <p class="mute small">房主的瀏覽器就是這一桌的主機：遊戲進行中，房主請保持頁面開著（建議用電腦開房）。</p>
+    </div>
+    <details class="panel"><summary>怎麼玩？</summary>
+      <p>每人發一張身分牌，另外 3 張蓋在中央。夜晚每個人依身分偷看、交換牌——所以天亮時你手上的牌可能早已不是你以為的那張。白天自由討論（可以說謊），最後同時投票，最高票者出局（每人都只得 1 票則無人出局）。</p>
+      <p><b>勝負看「最終」的牌：</b>只要有一隻狼人被投出局，村民陣營獲勝；狼人都沒死則狼人陣營獲勝。若場上根本沒有狼人，沒人出局才算村民贏。皮匠被投出局就自己獨贏。</p>
+      <p class="mute small">建議大家同時開著語音或視訊通話來討論。</p>
+    </details>
+  </section>
+
+  <section id="room" class="hidden"></section>
+  <p id="status" class="mute small"></p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+{
+const ROLES={
+  werewolf:{n:'狼人',g:'狼',t:'wolf',max:2,d:'夜裡睜眼認識同伴。如果只有你一隻狼，可以偷看一張中央牌。'},
+  minion:{n:'爪牙',g:'爪',t:'wolf',max:1,d:'你知道誰是狼人，狼人卻不知道你。只要狼人沒被投出，你就跟著贏——就算你自己出局也一樣。'},
+  mason:{n:'守夜人',g:'守',t:'village',max:2,d:'兩張一組。夜裡互相確認身分，你們彼此可以信任。'},
+  seer:{n:'預言家',g:'預',t:'village',max:1,d:'查看一位其他玩家的牌，或查看兩張中央牌。'},
+  robber:{n:'強盜',g:'盜',t:'village',max:1,d:'可以和一位玩家交換牌，並看你換到的新身分（你從此屬於那個陣營）。'},
+  troublemaker:{n:'搗蛋鬼',g:'搗',t:'village',max:1,d:'可以把另外兩位玩家的牌互換，但你不會看到內容。'},
+  drunk:{n:'酒鬼',g:'酒',t:'village',max:1,d:'必須把自己的牌和一張中央牌交換，而且不能看換到什麼。'},
+  insomniac:{n:'失眠者',g:'失',t:'village',max:1,d:'天亮時再看一眼自己的牌，知道自己有沒有被換掉。'},
+  hunter:{n:'獵人',g:'獵',t:'village',max:1,d:'如果你被投出局，你投票指向的人也會跟著出局。'},
+  tanner:{n:'皮匠',g:'皮',t:'tanner',max:1,d:'你厭倦了人生。被投出局你就獨自獲勝，而且狼人也因此不算贏。'},
+  villager:{n:'村民',g:'村',t:'village',max:3,d:'沒有特殊能力。仔細聽、大膽推理，把狼人找出來。'}
+};
+const ORDER=Object.keys(ROLES);
+const PRIO=['werewolf','werewolf','seer','robber','troublemaker','villager','drunk','insomniac','tanner','minion','hunter','mason','mason'];
+const TEAM={wolf:'狼人陣營',village:'村民陣營',tanner:'獨立'};
+const CPOS=['左','中','右'];
+const PREFIX='onuw-tw-night-';
+const PEERCFG={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]}};
+
+const $=s=>document.querySelector(s);
+function h(t,p,...c){const e=document.createElement(t);if(p)for(const k in p){const v=p[k];if(k==='on'){for(const ev in v)e.addEventListener(ev,v[ev])}else if(k==='class')e.className=v;else if(k==='disabled'||k==='selected'||k==='checked'){if(v)e.setAttribute(k,'')}else if(v!=null)e.setAttribute(k,v)}for(const x of c.flat(9))if(x!=null&&x!==false)e.append(x instanceof Node?x:String(x));return e}
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',3500)}
+const setStatus=m=>{$('#status').textContent=m||''};
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const clean=s=>String(s||'').trim().slice(0,12);
+
+let uid=store.get('onuw-uid');if(!uid){uid='u'+Math.random().toString(36).slice(2,12);store.set('onuw-uid',uid)}
+let myName=store.get('onuw-name')||'';
+let peer=null,hosting=false,hostConn=null,conns={},online=[];
+let code=null,game=null,players=[],actions={},votes={};
+let ui={sel:[],mode:null,confirm:null},lastKey='';
+
+function recommend(n){const c={};ORDER.forEach(r=>c[r]=0);PRIO.slice(0,n+3).forEach(r=>c[r]++);if(c.mason===1){c.mason=0;c.villager++}return c}
+function deckOf(n){return game&&game.auto===false&&game.roles?game.roles:recommend(n)}
+function sum(c){return ORDER.reduce((s,r)=>s+(c[r]||0),0)}
+function nm(id){return (game&&game.names&&game.names[id])||(players.find(p=>p.id===id)||{}).name||'某人'}
+function rname(r){return ROLES[r]?ROLES[r].n:'?'}
+const isHost=()=>hosting;
+const inGame=()=>game&&Array.isArray(game.order)&&game.order.includes(uid);
+const act=id=>{const a=actions[id];return a&&a.round===game.round?a:null};
+const vote=id=>{const v=votes[id];return v&&v.round===game.round?v:null};
+
+/* ---------- network: host is the authority ---------- */
+function commit(){
+  online=[uid,...Object.keys(conns).filter(k=>conns[k].open)];
+  store.set('onuw-host',JSON.stringify({at:Date.now(),code,game,players,actions,votes}));
+  const st={t:'state',game,players,actions,votes,online};
+  for(const c of Object.values(conns))if(c.open)try{c.send(st)}catch{}
+  render();
+}
+function saveGame(patch){if(!hosting)return;game={...game,...patch};commit()}
+function upsertPlayer(id,name){const p=players.find(x=>x.id===id);if(p)p.name=clean(name)||p.name;else players.push({id,name:clean(name)||'玩家',joinedAt:Date.now()})}
+const okIdx=i=>Number.isInteger(i)&&i>=0&&i<3;
+function apply(id,m){
+  if(!m||typeof m!=='object'||!game)return;
+  const ord=game.order||[],other=x=>ord.includes(x)&&x!==id;
+  if(m.t==='name')upsertPlayer(id,m.name);
+  else if(m.t==='act'&&game.phase==='night'&&ord.includes(id)&&!act(id)){
+    const a={round:game.round};
+    if(okIdx(m.peek))a.peek=m.peek;
+    if(other(m.target))a.target=m.target;
+    if(Array.isArray(m.cards)&&m.cards.length===2&&m.cards.every(okIdx)&&m.cards[0]!==m.cards[1])a.cards=m.cards;
+    if(Array.isArray(m.pair)&&m.pair.length===2&&m.pair.every(other)&&m.pair[0]!==m.pair[1])a.pair=m.pair;
+    if(okIdx(m.center))a.center=m.center;
+    actions[id]=a;
+  }
+  else if(m.t==='vote'&&game.phase==='vote'&&ord.includes(id)&&other(m.target))votes[id]={round:game.round,target:m.target};
+  else if(m.t==='leave'&&game.phase==='lobby')players=players.filter(p=>p.id!==id);
+  else return;
+  commit();
+}
+function send(m){if(hosting)apply(uid,m);else if(hostConn&&hostConn.open)hostConn.send(m);else toast('還沒連上房主，請稍候')}
+
+function createRoom(saved){
+  if(typeof Peer==='undefined'){setStatus('連線元件載入失敗，請檢查網路後重新整理。');return}
+  if(!needName())return;
+  teardown();
+  const L='ABCDEFGHJKLMNPQRSTUVWXYZ',c=saved?saved.code:Array.from({length:4},()=>L[Math.floor(Math.random()*L.length)]).join('');
+  setStatus('開房中…');
+  const p=new Peer(PREFIX+c,PEERCFG);peer=p;
+  p.on('open',()=>{
+    if(peer!==p)return;hosting=true;code=c;
+    if(saved){game=saved.game;players=saved.players||[];actions=saved.actions||{};votes=saved.votes||{};game.host=uid}
+    else{game={code:c,host:uid,phase:'lobby',round:0,auto:true,roles:recommend(4),discussMin:5};players=[];actions={};votes={}}
+    upsertPlayer(uid,myName);setStatus('');showRoom();commit();
+  });
+  p.on('connection',conn=>{
+    conn.on('data',m=>{
+      if(!m||typeof m!=='object')return;
+      if(m.t==='join'){const id=String(m.uid||'').slice(0,40);if(!id||id===uid)return;
+        if(conns[id]&&conns[id]!==conn)try{conns[id].close()}catch{}
+        conn.uid=id;conns[id]=conn;upsertPlayer(id,m.name);commit();return}
+      if(conn.uid)apply(conn.uid,m);
+    });
+    conn.on('close',()=>{if(conn.uid&&conns[conn.uid]===conn){delete conns[conn.uid];if(hosting)commit()}});
+    conn.on('error',()=>{});
+  });
+  p.on('error',e=>{
+    if(peer!==p)return;
+    if(e.type==='unavailable-id'){p.destroy();peer=null;if(saved){setStatus('房號暫時還被佔用，10 秒後自動重試…');setTimeout(()=>{if(!peer)createRoom(saved)},10000)}else createRoom()}
+    else if(!hosting){setStatus('開房失敗：'+e.type+'，請稍後再試。')}
+  });
+  p.on('disconnected',()=>{if(peer===p&&!p.destroyed)setTimeout(()=>{try{p.reconnect()}catch{}},2000)});
+}
+
+function joinRoom(c){
+  if(typeof Peer==='undefined'){setStatus('連線元件載入失敗，請檢查網路後重新整理。');return}
+  if(!needName())return;
+  const saved=readSaved();if(saved&&saved.code===c){createRoom(saved);return}
+  teardown();code=c;hosting=false;setStatus('連線到房間 '+c+'…');
+  const p=new Peer(PEERCFG);peer=p;let rt=null,got=false;
+  const retry=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(peer===p&&!p.destroyed)connect()},3000)};
+  function connect(){
+    const conn=p.connect(PREFIX+c,{reliable:true});hostConn=conn;
+    conn.on('open',()=>{setStatus('');conn.send({t:'join',uid,name:myName})});
+    conn.on('data',m=>{
+      if(!m||typeof m!=='object'||peer!==p)return;
+      if(m.t==='state'){game=m.game;players=m.players||[];actions=m.actions||{};votes=m.votes||{};online=m.online||[];if(!got){got=true;showRoom()}render()}
+      else if(m.t==='kicked'){toast('你被房主移出房間');leave(true)}
+      else if(m.t==='closed'){toast('房主關閉了這個房間');leave(true)}
+    });
+    conn.on('close',()=>{if(peer===p&&code===c){setStatus('與房主斷線，重新連線中…');retry()}});
+  }
+  p.on('open',connect);
+  p.on('error',e=>{if(peer!==p)return;
+    if(e.type==='peer-unavailable'){if(!got){toast('找不到房間 '+c+'（房主的頁面要開著）');leave(true)}else{setStatus('找不到房主，可能斷線了，持續重試中…');retry()}}
+    else{setStatus('連線問題：'+e.type+'，重試中…');retry()}});
+  p.on('disconnected',()=>{if(peer===p&&!p.destroyed)setTimeout(()=>{try{p.reconnect()}catch{}},2000)});
+}
+function teardown(){if(peer)try{peer.destroy()}catch{};peer=null;hostConn=null;conns={};hosting=false;game=null;players=[];actions={};votes={};online=[];lastKey=''}
+function showRoom(){$('#home').classList.add('hidden');$('#room').classList.remove('hidden');try{history.replaceState(null,'','?room='+code)}catch{}}
+function leave(silent){
+  if(hosting){for(const c of Object.values(conns))try{c.send({t:'closed'})}catch{};store.set('onuw-host','')}
+  else if(!silent&&hostConn&&hostConn.open)try{hostConn.send({t:'leave'})}catch{}
+  setTimeout(teardown,hosting?300:0);code=null;
+  $('#room').classList.add('hidden');$('#home').classList.remove('hidden');setStatus('');
+  try{history.replaceState(null,'',location.pathname)}catch{};renderResume();
+}
+function readSaved(){try{const s=JSON.parse(store.get('onuw-host')||'null');return s&&s.code&&Date.now()-s.at<12*36e5?s:null}catch{return null}}
+
+/* ---------- boot ---------- */
+const nameIn=$('#name');nameIn.value=myName;
+nameIn.addEventListener('change',()=>{myName=clean(nameIn.value);store.set('onuw-name',myName);if(code)send({t:'name',name:myName})});
+$('#create').addEventListener('click',()=>createRoom());
+$('#joinbtn').addEventListener('click',()=>{const c=$('#joincode').value.trim().toUpperCase();if(/^[A-Z]{4}$/.test(c))joinRoom(c);else toast('房號是 4 個英文字母')});
+$('#joincode').addEventListener('keydown',e=>{if(e.key==='Enter')$('#joinbtn').click()});
+function needName(){if(myName)return true;toast('請先在右上角輸入暱稱');nameIn.focus();return false}
+function renderResume(){const s=readSaved(),b=$('#resume');b.replaceChildren(...(s?[h('span',{class:'mute small'},'你剛剛開的房間 '),h('span',{class:'code'},s.code),h('button',{class:'sm',on:{click:()=>createRoom(s)}},'恢復房間')]:[]))}
+renderResume();
+{const rc=(new URLSearchParams(location.search).get('room')||'').toUpperCase();
+ if(/^[A-Z]{4}$/.test(rc)){$('#joincode').value=rc;if(myName)joinRoom(rc);else{setStatus('輸入暱稱後按「加入」進入房間 '+rc);}}}
+
+/* ---------- render ---------- */
+function render(){
+  if(!code)return;const room=$('#room');
+  if(!game){room.replaceChildren(h('div',{class:'panel'},'讀取房間中…'));return}
+  const key=game.round+game.phase;if(key!==lastKey){lastKey=key;ui={sel:[],mode:null,confirm:null}}
+  const phaseName={lobby:'等待開始',night:'夜晚',day:'白天討論',vote:'投票',end:'結果揭曉'}[game.phase];
+  const head=h('div',{class:'row',style:'justify-content:space-between'},
+    h('div',null,h('span',{class:'mute small'},'房號 '),h('span',{class:'code'},code),h('span',{class:'mute small'},'　'+(phaseName||''))),
+    h('button',{class:'sm ghost',on:{click:()=>{if(hosting&&ui.confirm!=='close'){ui.confirm='close';render();return}leave()}}},hosting?(ui.confirm==='close'?'確定關閉房間？所有人會被請出':'關閉房間'):'離開'));
+  const body={lobby:lobby,night:night,day:day,vote:voteView,end:endView}[game.phase]||lobby;
+  room.replaceChildren(head,...[body()].flat());
+}
+function roleCard(r,label){const R=ROLES[r];return h('div',{class:'card '+R.t},h('div',{class:'glyph'},R.g),h('div',null,h('div',{class:'tm'},label),h('div',{class:'rn'},R.n),h('div',{class:'tm'},TEAM[R.t]),h('p',{style:'margin:.4em 0 0'},R.d)))}
+function chip(id,extra){return h('span',{class:'chip'+(id===uid?' me':'')+(extra&&extra.done?' done':'')+(online.includes(id)?'':' off'),title:online.includes(id)?'':'離線'},game.host===id?'★ ':'',nm(id),id===uid?'（你）':'',extra&&extra.tail||null)}
+
+function lobby(){
+  const n=players.length,deck=deckOf(n),host=isHost(),need=n+3,have=sum(deck);
+  const okMason=(deck.mason||0)!==1,ok=n>=3&&n<=10&&have===need&&okMason&&(deck.werewolf||0)>0;
+  const link=location.origin+location.pathname+'?room='+code;
+  const roleRows=ORDER.filter(r=>host&&game.auto===false||deck[r]).map(r=>h('div',{class:'rc '+ROLES[r].t},h('span',{class:'g'},ROLES[r].g),h('span',{class:'n'},ROLES[r].n),
+    host&&game.auto===false?[h('button',{class:'sm',disabled:!deck[r],on:{click:()=>setRole(r,-1)},'aria-label':'減少'},'−'),h('span',{class:'ct'},deck[r]||0),h('button',{class:'sm',disabled:(deck[r]||0)>=ROLES[r].max,on:{click:()=>setRole(r,1)},'aria-label':'增加'},'+')]:h('span',{class:'ct'},'×'+deck[r])));
+  return [
+    h('div',{class:'panel'},h('h2',null,`玩家（${n}/10）`),
+      h('div',{class:'chips'},players.map(p=>h('span',{class:'chip'+(p.id===uid?' me':'')+(online.includes(p.id)?'':' off')},game.host===p.id?'★ ':'',p.name||'玩家',p.id===uid?'（你）':'',online.includes(p.id)?'':'（離線）',host&&p.id!==uid?h('button',{class:'x',title:'移出',on:{click:()=>kick(p.id)}},'×'):null))),
+      h('p',{class:'mute small'},'把邀請連結傳給朋友，點開就會直接進到這個房間：'),
+      h('div',{class:'invite'},h('input',{value:link,readonly:'',on:{focus:e=>e.target.select()}}),h('button',{class:'sm',on:{click:()=>{navigator.clipboard.writeText(link).then(()=>toast('已複製邀請連結'),()=>toast('請手動複製連結'))}}},'複製'))),
+    h('div',{class:'panel'},h('h2',null,'身分牌'),
+      h('p',{class:'mute small'},`需要 ${need} 張（玩家 ${n} + 中央 3），目前 ${have} 張`,!okMason?'・守夜人必須 0 或 2 張':'',(deck.werewolf||0)===0?'・至少要有 1 張狼人':''),
+      host?h('div',{class:'row',style:'margin-bottom:10px'},h('label',{class:'row'},h('input',{type:'checkbox',style:'min-height:0;width:20px;height:20px',checked:game.auto!==false,on:{change:e=>saveGame(e.target.checked?{auto:true}:{auto:false,roles:recommend(n)})}}),'依人數自動配置')):null,
+      h('div',{class:'roles'},roleRows),
+      h('div',{class:'row',style:'margin-top:14px'},h('span',{class:'mute small'},'白天討論時間'),
+        host?h('select',{on:{change:e=>saveGame({discussMin:+e.target.value})}},[3,4,5,7,10].map(m=>h('option',{value:m,selected:game.discussMin===m},m+' 分鐘'))):h('b',null,game.discussMin+' 分鐘'))),
+    host?h('button',{class:'pri',disabled:!ok,style:'width:100%',on:{click:start}},n<3?'至少要 3 人才能開始':'發牌，入夜！'):h('p',{class:'panel mute pulse'},'等待房主發牌…')
+  ];
+}
+function kick(id){const c=conns[id];if(c)try{c.send({t:'kicked'});setTimeout(()=>c.close(),300)}catch{};delete conns[id];players=players.filter(p=>p.id!==id);commit()}
+function setRole(r,d){const c={...recommend(0),...game.roles};c[r]=Math.max(0,Math.min(ROLES[r].max,(c[r]||0)+d));saveGame({roles:c})}
+function start(){
+  const order=players.map(p=>p.id),n=order.length,deck=[],counts=deckOf(n);
+  ORDER.forEach(r=>{for(let i=0;i<(counts[r]||0);i++)deck.push(r)});shuffle(deck);
+  const deal={},names={};order.forEach((id,i)=>deal[id]=deck[i]);players.forEach(p=>names[p.id]=p.name||'玩家');
+  actions={};votes={};
+  saveGame({phase:'night',round:(game.round||0)+1,order,deal,center:deck.slice(n),names,final:null,centerFinal:null,result:null,dayEndsAt:null});
+}
+
+/* ---------- night ---------- */
+function knownInfo(id){
+  const r=game.deal[id],a=act(id),o=game.order,L=[];
+  const others=role=>o.filter(x=>x!==id&&game.deal[x]===role).map(nm);
+  if(r==='werewolf'){const w=others('werewolf');L.push(w.length?'你的狼同伴：'+w.join('、'):'你是場上唯一的狼人。');if(a&&a.peek!=null)L.push(`你偷看了中央${CPOS[a.peek]}邊的牌：${rname(game.center[a.peek])}`)}
+  if(r==='minion'){const w=o.filter(x=>game.deal[x]==='werewolf').map(nm);L.push(w.length?'狼人是：'+w.join('、'):'場上沒有任何玩家是狼人（狼牌都在中央）。')}
+  if(r==='mason'){const m=others('mason');L.push(m.length?'另一位守夜人：'+m.join('、'):'另一張守夜人在中央，你是唯一的守夜人。')}
+  if(!a)return L;
+  if(r==='seer'){if(a.target)L.push(`${nm(a.target)} 的牌是：${rname(game.deal[a.target])}`);else if(a.cards)L.push(a.cards.map(i=>`中央${CPOS[i]}：${rname(game.center[i])}`).join('；'));else L.push('你選擇不查看任何牌。')}
+  if(r==='robber')L.push(a.target?`你和 ${nm(a.target)} 交換了牌，你現在是：${rname(game.deal[a.target])}`:'你選擇不偷。');
+  if(r==='troublemaker')L.push(a.pair?`你交換了 ${nm(a.pair[0])} 和 ${nm(a.pair[1])} 的牌。`:'你選擇不搗蛋。');
+  if(r==='drunk')L.push(a.center!=null?`你把自己的牌和中央${CPOS[a.center]}邊的牌交換了（你不知道換到什麼）。`:'');
+  if(r==='insomniac')L.push(game.final?`你醒來看了一眼：你現在是 ${rname(game.final[id])}。`:'天亮時你會再看一眼自己的牌。');
+  if(['hunter','tanner','villager','minion','mason'].includes(r)&&L.length===0)L.push('你今晚沒有行動，好好睡一覺。');
+  return L.filter(Boolean);
+}
+function submit(a){send({t:'act',...a});ui={sel:[],mode:null,confirm:null}}
+function pickBtns(ids,max){return h('div',{class:'chips'},ids.map(id=>h('button',{class:'sm'+(ui.sel.includes(id)?' sel':''),on:{click:()=>{ui.sel=ui.sel.includes(id)?ui.sel.filter(x=>x!==id):[...ui.sel,id].slice(-max);render()}}},typeof id==='number'?'中央'+CPOS[id]:nm(id))))}
+function actionPanel(){
+  const r=game.deal[uid],others=game.order.filter(x=>x!==uid),s=ui.sel,P=[];
+  const go=(label,ok,a)=>h('button',{class:'pri',disabled:!ok,on:{click:()=>submit(a)}},label);
+  const skip=label=>h('button',{class:'ghost',on:{click:()=>submit({skip:true})}},label);
+  if(r==='werewolf'&&!game.order.some(x=>x!==uid&&game.deal[x]==='werewolf')){P.push(h('p',null,'你可以偷看一張中央牌：'),pickBtns([0,1,2],1),h('div',{class:'row',style:'margin-top:10px'},go('偷看',s.length===1,{peek:s[0]}),skip('不看了')))}
+  else if(r==='seer'){P.push(h('div',{class:'row'},h('button',{class:'sm'+(ui.mode!=='c'?' sel':''),on:{click:()=>{ui.mode='p';ui.sel=[];render()}}},'看一位玩家'),h('button',{class:'sm'+(ui.mode==='c'?' sel':''),on:{click:()=>{ui.mode='c';ui.sel=[];render()}}},'看兩張中央牌')));
+    if(ui.mode==='c')P.push(h('p',null,'選兩張中央牌：'),pickBtns([0,1,2],2),h('div',{class:'row',style:'margin-top:10px'},go('查看',s.length===2,{cards:s}),skip('不看了')));
+    else P.push(h('p',null,'選一位玩家：'),pickBtns(others,1),h('div',{class:'row',style:'margin-top:10px'},go('查看',s.length===1,{target:s[0]}),skip('不看了')))}
+  else if(r==='robber')P.push(h('p',null,'選一位玩家，偷走他的牌：'),pickBtns(others,1),h('div',{class:'row',style:'margin-top:10px'},go('交換並查看',s.length===1,{target:s[0]}),skip('不偷了')));
+  else if(r==='troublemaker')P.push(h('p',null,'選兩位玩家，交換他們的牌：'),pickBtns(others,2),h('div',{class:'row',style:'margin-top:10px'},go('交換',s.length===2,{pair:s}),skip('不搗蛋了')));
+  else if(r==='drunk')P.push(h('p',null,'選一張中央牌，和你的牌交換（必須換）：'),pickBtns([0,1,2],1),h('div',{class:'row',style:'margin-top:10px'},go('交換',s.length===1,{center:s[0]})));
+  else P.push(h('p',{class:'mute'},'記住你得知的資訊，然後閉上眼睛。'),go('我準備好了',true,{ok:true}));
+  return P;
+}
+function hostAdvance(label,done,total,fn){
+  if(!isHost())return h('p',{class:'mute pulse'},`等待房主推進（${done}/${total} 已完成）`);
+  const all=done>=total,k='adv'+game.phase;
+  return h('div',{class:'row'},h('button',{class:all?'pri':'red',on:{click:()=>{if(all||ui.confirm===k){ui.confirm=null;fn()}else{ui.confirm=k;render()}}}},!all&&ui.confirm===k?`還有 ${total-done} 人沒完成，再按一次強制進行`:label),h('span',{class:'mute small'},`${done}/${total} 已完成`));
+}
+function night(){
+  const done=game.order.filter(id=>act(id)).length,total=game.order.length;
+  if(!inGame())return [h('div',{class:'panel'},h('h2',null,'遊戲進行中'),h('p',{class:'mute'},'這局已經開始了，下一局你就能加入。')),h('div',{class:'panel'},hostAdvance('天亮',done,total,resolveNight))];
+  const a=act(uid),info=knownInfo(uid);
+  return [
+    roleCard(game.deal[uid],'你拿到的身分牌'),
+    h('div',{class:'panel'},h('h2',null,'夜晚行動'),info.map(t=>h('div',{class:'info'},t)),a?h('p',{class:'mute'},'✓ 已完成。閉上眼睛，等待天亮…'):actionPanel()),
+    h('div',{class:'panel'},h('div',{class:'chips',style:'margin-bottom:12px'},game.order.map(id=>chip(id,{done:!!act(id),tail:act(id)?' ✓':''}))),hostAdvance('天亮',done,total,resolveNight))
+  ];
+}
+function resolveNight(){
+  const f={...game.deal},c=[...game.center],o=game.order,by=r=>o.filter(id=>game.deal[id]===r);
+  by('robber').forEach(id=>{const a=act(id);if(a&&a.target&&f[a.target]){[f[id],f[a.target]]=[f[a.target],f[id]]}});
+  by('troublemaker').forEach(id=>{const a=act(id);if(a&&a.pair){const[x,y]=a.pair;if(f[x]&&f[y])[f[x],f[y]]=[f[y],f[x]]}});
+  by('drunk').forEach(id=>{const a=act(id);const i=a&&a.center!=null?a.center:Math.floor(Math.random()*3);[f[id],c[i]]=[c[i],f[id]]});
+  saveGame({phase:'day',final:f,centerFinal:c,dayEndsAt:Date.now()+(game.discussMin||5)*60000});
+}
+
+/* ---------- day & vote ---------- */
+function day(){
+  const P=[h('div',{class:'panel',style:'text-align:center'},h('div',{class:'mute'},'天亮了，開始討論'),h('div',{class:'timer cd','data-end':game.dayEndsAt},'--:--'),h('p',{class:'mute small'},'誰說的是真話？記得：你的牌可能已經被換掉了。'))];
+  if(inGame())P.push(roleCard(game.deal[uid],'你「一開始」的身分'),h('div',{class:'panel'},h('h3',null,'你昨晚得知的事'),knownInfo(uid).map(t=>h('div',{class:'info'},t))));
+  P.push(h('div',{class:'panel'},h('div',{class:'chips',style:'margin-bottom:12px'},game.order.map(id=>chip(id))),isHost()?h('button',{class:'pri',on:{click:()=>saveGame({phase:'vote'})}},'開始投票'):h('p',{class:'mute small'},'討論完畢由房主開始投票。')));
+  return P;
+}
+function voteView(){
+  const done=game.order.filter(id=>vote(id)).length,total=game.order.length,my=vote(uid);
+  const P=[];
+  if(inGame())P.push(h('div',{class:'panel'},h('h2',null,'你要投給誰？'),h('p',{class:'mute small'},'最高票者出局；如果每個人都只得 1 票，就沒有人出局。公布前都可以改票。'),
+    h('div',{class:'chips'},game.order.filter(x=>x!==uid).map(id=>h('button',{class:my&&my.target===id?'sel':'',on:{click:()=>send({t:'vote',target:id})}},nm(id))))));
+  P.push(h('div',{class:'panel'},h('div',{class:'chips',style:'margin-bottom:12px'},game.order.map(id=>chip(id,{done:!!vote(id),tail:vote(id)?' ✓':''}))),hostAdvance('公布結果',done,total,resolveVote)));
+  return P;
+}
+function resolveVote(){
+  const o=game.order,f=game.final,V={},cnt={};
+  o.forEach(id=>{const v=vote(id);if(v&&o.includes(v.target)&&v.target!==id){V[id]=v.target;cnt[v.target]=(cnt[v.target]||0)+1}});
+  const max=Math.max(0,...Object.values(cnt));const dead=max>1?o.filter(id=>cnt[id]===max):[];
+  for(let i=0;i<dead.length;i++){const d=dead[i];if(f[d]==='hunter'&&V[d]&&!dead.includes(V[d]))dead.push(V[d])}
+  const wolves=o.filter(id=>f[id]==='werewolf'),wolfDied=dead.some(id=>f[id]==='werewolf'),tannerDied=dead.some(id=>f[id]==='tanner');
+  const minions=o.filter(id=>f[id]==='minion');
+  const vilWin=wolves.length?wolfDied:dead.length===0;
+  const wolfWin=wolves.length?(!wolfDied&&!tannerDied):(minions.length>0&&dead.length>0&&!dead.some(id=>f[id]==='minion')&&!tannerDied);
+  const winners=o.filter(id=>{const t=ROLES[f[id]].t;return t==='village'?vilWin:t==='wolf'?wolfWin:dead.includes(id)});
+  let msg;
+  if(wolves.length)msg=wolfDied?'狼人被揪出來了！村民陣營獲勝':tannerDied?'皮匠如願出局，狼人也沒被抓——皮匠獨贏':'狼人成功躲過投票，狼人陣營獲勝';
+  else msg=dead.length===0?'場上根本沒有狼，大家也沒投出任何人——村民陣營獲勝':tannerDied?'場上沒有狼，皮匠如願出局——皮匠獨贏':wolfWin?'場上沒有狼，卻有人被冤枉出局——爪牙獲勝':'場上沒有狼，卻有人被冤枉出局——沒有人獲勝';
+  if(tannerDied&&wolfDied)msg+='（皮匠也一起獲勝）';
+  saveGame({phase:'end',result:{votes:V,counts:cnt,dead,winners,msg}});
+}
+
+/* ---------- end ---------- */
+function endView(){
+  const R=game.result||{},o=game.order,me=o.includes(uid);
+  const tr=id=>h('tr',null,h('td',null,nm(id),id===uid?'（你）':''),h('td',null,rname(game.deal[id])),h('td',null,h('b',null,rname(game.final[id]))),h('td',{class:'r'},(R.counts||{})[id]||0),h('td',null,R.votes&&R.votes[id]?nm(R.votes[id]):'—'),
+    h('td',null,(R.dead||[]).includes(id)?h('span',{class:'dead'},'出局 '):'',(R.winners||[]).includes(id)?h('span',{class:'win'},'勝利'):h('span',{class:'mute'},'落敗')));
+  const log=o.map(id=>{const a=act(id),r=game.deal[id],n=nm(id);
+    if(r==='seer'&&a)return a.target?`${n}（預言家）查看了 ${nm(a.target)}`:a.cards?`${n}（預言家）查看了中央${a.cards.map(i=>CPOS[i]).join('、')}`:`${n}（預言家）沒有查看`;
+    if(r==='robber'&&a)return a.target?`${n}（強盜）偷了 ${nm(a.target)} 的${rname(game.deal[a.target])}`:`${n}（強盜）沒有偷`;
+    if(r==='troublemaker'&&a)return a.pair?`${n}（搗蛋鬼）交換了 ${nm(a.pair[0])} 和 ${nm(a.pair[1])}`:`${n}（搗蛋鬼）沒有交換`;
+    if(r==='drunk')return `${n}（酒鬼）換走了中央${a&&a.center!=null?CPOS[a.center]:'某'}邊的牌`;
+    if(r==='werewolf'&&a&&a.peek!=null)return `${n}（狼人）偷看了中央${CPOS[a.peek]}邊`;
+    return null}).filter(Boolean);
+  return [
+    h('div',{class:'panel'},h('p',{class:'banner'},R.msg||''),me?h('p',{class:(R.winners||[]).includes(uid)?'win':'mute'},(R.winners||[]).includes(uid)?'你贏了！':'你輸了。'):null,
+      (R.dead||[]).length?h('p',null,'出局：',R.dead.map(nm).join('、')):h('p',null,'沒有人出局。')),
+    h('div',{class:'panel'},h('h3',null,'全員翻牌'),h('table',{class:'stack'},h('thead',null,h('tr',null,['玩家','起始','最終','得票','投給','結果'].map(x=>h('th',null,x)))),h('tbody',null,o.map(tr))),
+      h('p',{class:'mute small',style:'margin-top:10px'},'中央牌：',game.center.map((r,i)=>`${CPOS[i]} ${rname(r)}${game.centerFinal&&game.centerFinal[i]!==r?' → '+rname(game.centerFinal[i]):''}`).join('　'))),
+    log.length?h('div',{class:'panel'},h('h3',null,'昨晚發生了什麼'),log.map(t=>h('div',{class:'info'},t))):null,
+    isHost()?h('button',{class:'pri',style:'width:100%',on:{click:()=>saveGame({phase:'lobby'})}},'再來一局'):h('p',{class:'mute'},'等待房主開新的一局…')
+  ];
+}
+
+setInterval(()=>{document.querySelectorAll('.cd').forEach(e=>{const s=Math.round((+e.dataset.end-Date.now())/1000);e.textContent=s>0?String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'):'時間到！'})},500);
+}
+</script>
+</body>
+</html>
